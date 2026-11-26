@@ -54,6 +54,11 @@ typedef struct {
     /* per-voice SVF state */
     float svf_ic1;
     float svf_ic2;
+
+    /* Modulation, live (read by get_param("live_mod")): the filter cutoff
+     * the last rendered sample used, knob + envelope + LFO, in the cutoff
+     * knob's units (0..1, before cutoff_to_hz's clamp) */
+    float live_cutoff;
 } mrsample_voice_t;
 
 typedef struct {

@@ -308,6 +308,7 @@ void mrsample_engine_render(mrsample_engine_t *e,
             float cutoff_mod = e->filter_cutoff
                              + e->filter_env_amt * v->env
                              + e->lfo_depth * sinf(2.0f * (float)M_PI * e->lfo_phase);
+            v->live_cutoff = cutoff_mod;
             float hz = cutoff_to_hz(cutoff_mod);
             float g = tanf((float)M_PI * hz / fs);
             float filtered = svf_process(s, g, k, &v->svf_ic1, &v->svf_ic2, e->filter_type);

@@ -1020,6 +1020,18 @@ static int v2_get_param(void *instance, const char *key, char *buf, int buf_len)
     if (strcmp(key, "state") == 0)         return build_state_json(inst, buf, buf_len);
     if (strcmp(key, "chain_params") == 0)  return build_chain_params_json(inst, buf, buf_len);
     if (strcmp(key, "ui_hierarchy") == 0)  return build_ui_hierarchy(inst, buf, buf_len);
+    /* Modulation, live: where the newest sounding voice has the filter
+     * cutoff now (its envelope and the LFO on the knob), in filter_cutoff's
+     * units, 0..1 clamped as cutoff_to_hz clamps it; {} while nothing sounds */
+    if (strcmp(key, "live_mod") == 0) {
+        const mrsample_voice_t *nv = NULL;
+        for (int i = 0; i < MRSAMPLE_ENGINE_MAX_VOICES; i++) {
+            const mrsample_voice_t *v = &inst->engine.voices[i];
+            if (v->active && (!nv || v->age > nv->age)) nv = v;
+        }
+        if (!nv) return snprintf(buf, buf_len, "{}");
+        return snprintf(buf, buf_len, "{\"filter_cutoff\":%.4f}", clampf(nv->live_cutoff, 0.0f, 1.0f));
+    }
     return get_param_value(inst, key, buf, buf_len);
 }
 
